@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blind Test — YouTube & Multi-joueurs</title>
+  <style>
+    :root {
+      --bg: #2c3e50;
+      --panel: #243342;
+      --trough: #34495e;
+      --trough-dark: #1a252f;
+      --text: #ecf0f1;
+      --muted: rgba(236, 240, 241, 0.72);
+      --gold: #f1c40f;
+      --red: #e74c3c;
+      --red-dark: #c0392b;
+      --green: #2ecc71;
+      --green-dark: #27ae60;
+      --blue: #3498db;
+      --blue-dark: #2980b9;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px;
+      background: var(--panel);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: rgba(255,255,255,0.08);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      gap: 20px;
+    }
+
+    .hidden { display: none !important; }
+
+    .card {
+      background: var(--panel);
+      padding: 32px;
+      border-radius: 16px;
+      width: min(580px, 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    }
+
+    .card h1 { font-size: 32px; text-align: center; }
+
+    .row-flex {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .players-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .catalog-wrap {
+      width: min(1020px, 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .catalog-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .room-banner {
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .room-code {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: var(--gold);
+    }
+
+    .qr-box {
+      background: #fff;
+      padding: 8px;
+      border-radius: 10px;
+      line-height: 0;
+    }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .pack-card {
+      background: var(--panel);
+      padding: 20px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    .pack-card h3 { font-size: 20px; color: var(--gold); }
+    .pack-card p { font-size: 13px; color: var(--muted); flex: 1; }
+    .pack-meta { font-size: 12px; color: var(--muted); }
+
+    input[type="text"], textarea, select {
+      border-radius: 8px;
+      border: none;
+      color: var(--bg);
+      background: #fff;
+      width: 100%;
+    }
+
+    input[type="text"] {
+      height: 46px;
+      font-size: 18px;
+      padding: 0 14px;
+    }
+
+    select {
+      height: 40px;
+      width: auto;
+      min-width: 84px;
+      padding: 0 10px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    input[type="range"] {
+      width: 90px;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-connect { background: var(--gold); color: #111; padding: 14px 20px; font-size: 20px; }
+    .btn-play { background: var(--green); padding: 14px 28px; font-size: 24px; }
+    .btn-play:hover:not(:disabled) { background: var(--green-dark); }
+    .btn-load { background: var(--blue); padding: 11px 16px; font-size: 15px; }
+    .btn-load:hover:not(:disabled) { background: var(--blue-dark); }
+    .btn-accept { background: var(--green); padding: 12px 22px; font-size: 18px; }
+    .btn-accept:hover:not(:disabled) { background: var(--green-dark); }
+    .btn-refuse { background: var(--red); padding: 12px 22px; font-size: 18px; }
+    .btn-refuse:hover:not(:disabled) { background: var(--red-dark); }
+    .btn-ghost { background: rgba(255,255,255,0.12); padding: 8px 12px; font-size: 13px; }
+    .btn-ghost:hover:not(:disabled) { background: rgba(255,255,255,0.2); }
+
+    .scoreboard {
+      width: min(1140px, 100%);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+    }
+
+    .player-tile {
+      background: var(--panel);
+      border: 2px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .player-tile.active {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(241, 196, 15, 0.25);
+    }
+
+    .player-tile .pts {
+      color: var(--gold);
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .game-layout {
+      width: min(1140px, 100%);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      min-height: 430px;
+      justify-content: center;
+    }
+
+    #label-question {
+      font-size: clamp(22px, 3.4vw, 40px);
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.25;
+      white-space: pre-line;
+    }
+
+    .music-bar-wrap {
+      width: 40px;
+      height: 360px;
+      background: var(--trough);
+      border-radius: 8px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .music-bar-fill {
+      width: 40px;
+      height: 100%;
+      background: var(--red);
+    }
+
+    .music-bar-text {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+      pointer-events: none;
+    }
+
+    .player-bar-wrap {
+      width: min(640px, 100%);
+      height: 40px;
+      background: var(--trough-dark);
+      border-radius: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .player-bar-fill {
+      height: 40px;
+      width: 100%;
+      background: var(--blue);
+    }
+
+    .player-bar-text {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 20px;
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+      pointer-events: none;
+    }
+
+    #btn-buzzer {
+      width: min(300px, 72vw);
+      height: min(300px, 72vw);
+      border-radius: 999px;
+      background: var(--red);
+      box-shadow: 0 14px 0 var(--red-dark);
+      font-size: 52px;
+      letter-spacing: 2px;
+    }
+    #btn-buzzer:hover:not(:disabled) { background: var(--red-dark); }
+
+    .gm-actions, .controls-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .hint { font-size: 13px; color: var(--muted); }
+
+    .yt-shell {
+      position: relative;
+      width: 240px;
+      height: 135px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .yt-shell.blurred #yt-player {
+      filter: blur(22px) brightness(0.25);
+      pointer-events: none;
+    }
+    .yt-overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 1px;
+      color: rgba(255,255,255,0.85);
+      background: rgba(0,0,0,0.45);
+      pointer-events: none;
+    }
+    .yt-shell:not(.blurred) .yt-overlay { display: none; }
+
+    .custom-pack-box {
+      background: var(--panel);
+      padding: 18px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="btn-back-catalog" class="btn-ghost hidden" type="button">← Catalogue</button>
+      <span class="badge" id="badge-room">Code : —</span>
+      <span class="badge" id="badge-pack">Pack : —</span>
+      <span class="badge" id="badge-queue">Playlist : 0</span>
+    </div>
+    <div class="topbar-right">
+      <label class="toggle" title="Volume">Vol <input id="rng-volume" type="range" min="0" max="100" step="5" value="85" /></label>
+      <label class="toggle"><input type="checkbox" id="chk-sfx" checked /> SFX</label>
+      <label class="toggle"><input type="checkbox" id="chk-strict" /> Strict</label>
+      <label class="toggle"><input type="checkbox" id="chk-random-start" checked /> Départ aléatoire</label>
+      <label class="toggle"><input type="checkbox" id="chk-penalty" /> -1 si faux</label>
+      <label class="toggle"><input type="checkbox" id="chk-hide-answer" /> Masquer attendu</label>
+      <button id="btn-mute" class="btn-ghost" type="button">Mute</button>
+      <button id="btn-reset-score" class="btn-ghost" type="button">Reset score</button>
+    </div>
+  </header>
+
+  <!-- ÉCRAN LOBBY / JOUEURS -->
+  <main id="screen-login" class="screen">
+    <form class="card" id="form-login">
+      <h1>Blind Test</h1>
+      <div class="row-flex">
+        <label for="sel-player-count" style="font-weight:700;">Nombre de joueurs</label>
+        <select id="sel-player-count">
+          <option value="1">1 joueur</option>
+          <option value="2" selected>2 joueurs</option>
+          <option value="3">3 joueurs</option>
+          <option value="4">4 joueurs</option>
+          <option value="5">5 joueurs</option>
+          <option value="6">6 joueurs</option>
+          <option value="7">7 joueurs</option>
+          <option value="8">8 joueurs</option>
+        </select>
+      </div>
+      <div id="players-inputs" class="players-inputs"></div>
+      <button class="btn-connect" type="submit">Créer la partie</button>
+    </form>
+  </main>
+
+  <!-- ÉCRAN CATALOGUE -->
+  <main id="screen-catalog" class="screen hidden">
+    <div class="catalog-wrap">
+      <div class="room-banner">
+        <div>
+          <div class="hint">Code de partie (touches 1–8 pour buzzer en local)</div>
+          <div class="room-code" id="room-code-display">BT-0000</div>
+          <div class="hint" id="room-url-display"></div>
+        </div>
+        <div class="qr-box">
+          <img id="qr-img" alt="QR code partie" width="96" height="96" />
+        </div>
+      </div>
+
+      <div class="catalog-header">
+        <div>
+          <h2>Choisis un Blind Test</h2>
+          <p class="hint" id="catalog-status">Chargement du catalogue...</p>
+        </div>
+        <div class="controls-row">
+          <button id="btn-toggle-custom" class="btn-load" type="button">+ Coller des liens YouTube</button>
+          <button id="btn-import-json" class="btn-ghost" type="button">Charger catalog.json</button>
+          <input id="json-input" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+      </div>
+
+      <div id="custom-pack-box" class="custom-pack-box hidden">
+        <div class="hint">Une piste par ligne : <strong>Titre attendu | Lien ou ID YouTube | seconde_de_départ (optionnel)</strong></div>
+        <textarea id="txt-custom-links" placeholder="Ninho - Zipette | https://www.youtube.com/watch?v=... | 28&#10;Daft Punk - One More Time | FGBhQbmPwH8 | 60"></textarea>
+        <div class="controls-row" style="justify-content: flex-end;">
+          <button id="btn-launch-custom" class="btn-play" style="font-size: 16px; padding: 10px 18px;" type="button">Lancer cette playlist</button>
+        </div>
+      </div>
+
+      <div id="catalog-grid" class="catalog-grid"></div>
+    </div>
+  </main>
+
+  <!-- ÉCRAN JEU -->
+  <main id="screen-game" class="screen hidden">
+    <section id="scoreboard" class="scoreboard"></section>
+
+    <div class="game-layout">
+      <section class="stage">
+        <div id="label-question">Clique sur PLAY pour lancer la manche.</div>
+
+        <div class="controls-row">
+          <button id="btn-play" class="btn-play" type="button">PLAY</button>
+          <button id="btn-shuffle" class="btn-ghost" type="button">Remélanger</button>
+          <button id="btn-skip" class="btn-ghost" type="button">Piste suiv.</button>
+        </div>
+
+        <button id="btn-buzzer" class="hidden" type="button">BUZZ</button>
+
+        <div id="player-bar-wrap" class="player-bar-wrap hidden">
+          <div id="player-bar-fill" class="player-bar-fill"></div>
+          <div id="player-bar-text" class="player-bar-text">10s</div>
+        </div>
+
+        <input id="champ-reponse" type="text" class="hidden" placeholder="Tape le titre puis Entrée..." autocomplete="off" />
+
+        <div id="gm-actions" class="gm-actions hidden">
+          <button id="btn-accepter" class="btn-accept" type="button">Accepter (+1)</button>
+          <button id="btn-refuser" class="btn-refuser" type="button">Refuser</button>
+        </div>
+
+        <div id="yt-shell" class="yt-shell blurred">
+          <div id="yt-player"></div>
+          <div class="yt-overlay">AUDIO MASQUÉ</div>
+        </div>
+      </section>
+
+      <aside id="music-bar-wrap" class="music-bar-wrap hidden" aria-label="Temps musique">
+        <div id="music-bar-fill" class="music-bar-fill"></div>
+        <div id="music-bar-text" class="music-bar-text">15s</div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script>
+    (() => {
+      const MUSIC_DURATION_MS = 15000;
+      const PLAYER_DURATION_MS = 10000;
+      const STORAGE_KEY = "blindtest_yt_multi_v1";
+
+      const DEFAULT_CATALOG = {
+        packs: [
+          {
+            id: "demo-yt",
+            name: "Pack Démo YouTube",
+            description: "Remplace les IDs par tes vidéos YouTube préférées ou charge un catalog.json.",
+            tracks: [
+              { title: "Daft Punk - One More Time", ytId: "FGBhQbmPwH8", startSec: 60 },
+              { title: "Rick Astley - Never Gonna Give You Up", ytId: "dQw4w9WgXcQ", startSec: 43 }
+            ]
+          }
+        ]
+      };
+
+      const params = new URLSearchParams(location.search);
+      const initialRoom = (params.get("room") || "").trim().toUpperCase();
+
+      const state = {
+        roomCode: initialRoom || ("BT-" + Math.floor(1000 + Math.random() * 9000)),
+        players: [
+          { name: "Joueur 1", score: 0 },
+          { name: "Joueur 2", score: 0 }
+        ],
+        activePlayerIdx: 0,
+        catalog: [],
+        packName: "",
+        playlist: [],
+        playedIndices: new Set(),
+        currentIndex: -1,
+        expectedTitle: "",
+        hasBuzzedRound: false,
+        phase: "idle",
+        musicRemainingMs: MUSIC_DURATION_MS,
+        playerRemainingMs: PLAYER_DURATION_MS,
+        lastTick: 0,
+        rafId: null,
+        pendingAnswer: "",
+        advanceOnNextPlay: false,
+        ytPlayer: null,
+        ytReady: false,
+        isMuted: false
+      };
+
+      window.onYouTubeIframeAPIReady = () => {
+        state.ytPlayer = new YT.Player("yt-player", {
+          height: "135",
+          width: "240",
+          playerVars: { autoplay: 0, controls: 0, disablekb: 1, modestbranding: 1, rel: 0, fs: 0 },
+          events: {
+            onReady: () => {
+              state.ytReady = true;
+              state.ytPlayer.setVolume(Number(el.rngVolume.value));
+            },
+            onError: () => {
+              if (state.phase === "playing") {
+                stopLoop();
+                state.phase = "idle";
+                state.advanceOnNextPlay = state.playlist.length > 1;
+                el.labelQuestion.textContent = "Vidéo bloquée par l'auteur. Clique sur Piste suiv.";
+                syncVisibility();
+              }
+            }
+          }
+        });
+      };
+
+      let audioCtx = null;
+      function playSfx(type) {
+        if (!el.chkSfx.checked || state.isMuted) return;
+        try {
+          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          const now = audioCtx.currentTime;
+
+          if (type === "buzz") {
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(160, now);
+            osc.frequency.exponentialRampToValueAtTime(75, now + 0.25);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            osc.start(now); osc.stop(now + 0.3);
+          } else if (type === "win") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.setValueAtTime(659.25, now + 0.1);
+            osc.frequency.setValueAtTime(783.99, now + 0.2);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+            osc.start(now); osc.stop(now + 0.42);
+          } else if (type === "fail") {
+            osc.type = "square";
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.linearRampToValueAtTime(130, now + 0.25);
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            osc.start(now); osc.stop(now + 0.3);
+          }
+        } catch (_) {}
+      }
+
+      const el = {
+        screenLogin: document.getElementById("screen-login"),
+        screenCatalog: document.getElementById("screen-catalog"),
+        screenGame: document.getElementById("screen-game"),
+        formLogin: document.getElementById("form-login"),
+        selPlayerCount: document.getElementById("sel-player-count"),
+        playersInputs: document.getElementById("players-inputs"),
+        btnBackCatalog: document.getElementById("btn-back-catalog"),
+        badgeRoom: document.getElementById("badge-room"),
+        badgePack: document.getElementById("badge-pack"),
+        badgeQueue: document.getElementById("badge-queue"),
+        roomCodeDisplay: document.getElementById("room-code-display"),
+        roomUrlDisplay: document.getElementById("room-url-display"),
+        qrImg: document.getElementById("qr-img"),
+        scoreboard: document.getElementById("scoreboard"),
+        rngVolume: document.getElementById("rng-volume"),
+        btnMute: document.getElementById("btn-mute"),
+        btnResetScore: document.getElementById("btn-reset-score"),
+        chkSfx: document.getElementById("chk-sfx"),
+        chkStrict: document.getElementById("chk-strict"),
+        chkRandomStart: document.getElementById("chk-random-start"),
+        chkPenalty: document.getElementById("chk-penalty"),
+        chkHideAnswer: document.getElementById("chk-hide-answer"),
+        catalogStatus: document.getElementById("catalog-status"),
+        catalogGrid: document.getElementById("catalog-grid"),
+        btnToggleCustom: document.getElementById("btn-toggle-custom"),
+        customPackBox: document.getElementById("custom-pack-box"),
+        txtCustomLinks: document.getElementById("txt-custom-links"),
+        btnLaunchCustom: document.getElementById("btn-launch-custom"),
+        btnImportJson: document.getElementById("btn-import-json"),
+        jsonInput: document.getElementById("json-input"),
+        labelQuestion: document.getElementById("label-question"),
+        btnPlay: document.getElementById("btn-play"),
+        btnShuffle: document.getElementById("btn-shuffle"),
+        btnSkip: document.getElementById("btn-skip"),
+        btnBuzzer: document.getElementById("btn-buzzer"),
+        playerBarWrap: document.getElementById("player-bar-wrap"),
+        playerBarFill: document.getElementById("player-bar-fill"),
+        playerBarText: document.getElementById("player-bar-text"),
+        champReponse: document.getElementById("champ-reponse"),
+        gmActions: document.getElementById("gm-actions"),
+        btnAccepter: document.getElementById("btn-accepter"),
+        btnRefuser: document.getElementById("btn-refuser"),
+        musicBarWrap: document.getElementById("music-bar-wrap"),
+        musicBarFill: document.getElementById("music-bar-fill"),
+        musicBarText: document.getElementById("music-bar-text"),
+        ytShell: document.getElementById("yt-shell")
+      };
+
+      function buildPlayerInputs(count) {
+        const existing = Array.from(el.playersInputs.querySelectorAll("input")).map((i) => i.value);
+        el.playersInputs.innerHTML = "";
+        for (let i = 0; i < count; i++) {
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.maxLength = 24;
+          inp.required = true;
+          inp.placeholder = `Joueur ${i + 1}`;
+          inp.value = existing[i] || state.players[i]?.name || `Joueur ${i + 1}`;
+          el.playersInputs.appendChild(inp);
+        }
+      }
+
+      function renderRoomInfo() {
+        const base = location.href.split("?")[0];
+        const joinUrl = `${base}?room=${encodeURIComponent(state.roomCode)}`;
+        el.badgeRoom.textContent = `Code : ${state.roomCode}`;
+        el.roomCodeDisplay.textContent = state.roomCode;
+        el.roomUrlDisplay.textContent = joinUrl;
+        el.qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(joinUrl)}`;
+      }
+
+      function renderScoreboard() {
+        el.scoreboard.innerHTML = "";
+        state.players.forEach((p, idx) => {
+          const tile = document.createElement("div");
+          tile.className = "player-tile" + (idx === state.activePlayerIdx ? " active" : "");
+          tile.innerHTML = `<span>${idx + 1}. ${escapeHtml(p.name)}</span><span class="pts">${p.score}</span>`;
+          tile.addEventListener("click", () => {
+            state.activePlayerIdx = idx;
+            renderScoreboard();
+          });
+          el.scoreboard.appendChild(tile);
+        });
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+
+      function showScreen(name) {
+        el.screenLogin.classList.toggle("hidden", name !== "login");
+        el.screenCatalog.classList.toggle("hidden", name !== "catalog");
+        el.screenGame.classList.toggle("hidden", name !== "game");
+        el.btnBackCatalog.classList.toggle("hidden", name !== "game");
+      }
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            volume: Number(el.rngVolume.value),
+            sfx: el.chkSfx.checked,
+            strict: el.chkStrict.checked,
+            randomStart: el.chkRandomStart.checked,
+            penalty: el.chkPenalty.checked,
+            hideAnswer: el.chkHideAnswer.checked
+          }));
+        } catch (_) {}
+      }
+
+      function loadPrefs() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const p = JSON.parse(raw);
+          if (typeof p.volume === "number") el.rngVolume.value = String(p.volume);
+          if (typeof p.sfx === "boolean") el.chkSfx.checked = p.sfx;
+          if (typeof p.strict === "boolean") el.chkStrict.checked = p.strict;
+          if (typeof p.randomStart === "boolean") el.chkRandomStart.checked = p.randomStart;
+          if (typeof p.penalty === "boolean") el.chkPenalty.checked = p.penalty;
+          if (typeof p.hideAnswer === "boolean") el.chkHideAnswer.checked = p.hideAnswer;
+        } catch (_) {}
+      }
+
+      function extractYtId(input) {
+        const s = (input || "").trim();
+        if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
+        try {
+          const url = new URL(s);
+          if (url.hostname.includes("youtu.be")) return url.pathname.slice(1, 12);
+          const v = url.searchParams.get("v");
+          if (v) return v.slice(0, 11);
+          const m = url.pathname.match(/\/(?:embed|shorts)\/([a-zA-Z0-9_-]{11})/);
+          if (m) return m[1];
+        } catch (_) {}
+        return null;
+      }
+
+      function shuffleArray(items) {
+        const arr = items.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function normalizeText(str) {
+        return str
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase()
+          .replace(/\b(feat|ft|official|video|clip|lyrics|audio|hd|hq)\b/g, " ")
+          .replace(/[_-]+/g, " ")
+          .replace(/[^\w\s]/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function updateBadges() {
+        el.badgePack.textContent = `Pack : ${state.packName || "—"}`;
+        el.badgeQueue.textContent = `Playlist : ${state.playlist.length ? `${state.currentIndex + 1}/${state.playlist.length}` : "0"}`;
+      }
+
+      function stopLoop() {
+        if (state.rafId !== null) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+      }
+
+      function renderBars() {
+        const mFrac = Math.max(0, Math.min(1, state.musicRemainingMs / MUSIC_DURATION_MS));
+        el.musicBarFill.style.height = `${mFrac * 100}%`;
+        el.musicBarText.textContent = mFrac <= 0 ? "FIN" : `${Math.ceil(mFrac * 15)}s`;
+
+        const pFrac = Math.max(0, Math.min(1, state.playerRemainingMs / PLAYER_DURATION_MS));
+        el.playerBarFill.style.width = `${pFrac * 100}%`;
+        el.playerBarText.textContent = `${Math.max(0, Math.ceil(pFrac * 10))}s`;
+      }
+
+      function syncVisibility() {
+        const isIdle = state.phase === "idle";
+        const isPlaying = state.phase === "playing";
+        const isBuzzing = state.phase === "buzzing";
+        const isGm = state.phase === "gm_review";
+
+        el.btnPlay.classList.toggle("hidden", !isIdle);
+        el.btnShuffle.classList.toggle("hidden", !(isIdle && state.playlist.length > 1));
+        el.btnSkip.classList.toggle("hidden", !(isIdle && state.playlist.length > 1));
+
+        el.btnBuzzer.classList.toggle("hidden", !(isPlaying && !state.hasBuzzedRound));
+        el.musicBarWrap.classList.toggle("hidden", !isPlaying);
+
+        el.playerBarWrap.classList.toggle("hidden", !isBuzzing);
+        el.champReponse.classList.toggle("hidden", !isBuzzing);
+        el.gmActions.classList.toggle("hidden", !isGm);
+
+        const shouldBlur = isPlaying || isBuzzing || el.chkHideAnswer.checked;
+        el.ytShell.classList.toggle("blurred", shouldBlur);
+      }
+
+      function renderCatalog() {
+        el.catalogGrid.innerHTML = "";
+        state.catalog.forEach((pack) => {
+          const card = document.createElement("div");
+          card.className = "pack-card";
+
+          const h3 = document.createElement("h3");
+          h3.textContent = pack.name || "Pack sans nom";
+
+          const p = document.createElement("p");
+          p.textContent = pack.description || "";
+
+          const meta = document.createElement("div");
+          meta.className = "pack-meta";
+          const count = Array.isArray(pack.tracks) ? pack.tracks.length : 0;
+          meta.textContent = `${count} piste${count > 1 ? "s" : ""}`;
+
+          const btn = document.createElement("button");
+          btn.className = "btn-play";
+          btn.style.fontSize = "16px";
+          btn.style.padding = "10px 14px";
+          btn.textContent = "Jouer ce pack";
+          btn.disabled = count === 0;
+          btn.addEventListener("click", () => launchPack(pack));
+
+          card.append(h3, p, meta, btn);
+          el.catalogGrid.appendChild(card);
+        });
+      }
+
+      async function loadCatalogFromServer() {
+        try {
+          const res = await fetch("./catalog.json", { cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (!Array.isArray(data.packs)) throw new Error("Format invalide");
+          state.catalog = data.packs;
+          el.catalogStatus.textContent = `${state.catalog.length} pack(s) chargé(s) depuis catalog.json.`;
+        } catch (_) {
+          state.catalog = DEFAULT_CATALOG.packs;
+          el.catalogStatus.textContent = "Catalogue démo chargé. Colle tes liens YouTube ou importe un catalog.json.";
+        }
+        renderCatalog();
+      }
+
+      function launchPack(pack) {
+        stopLoop();
+        if (state.ytReady) state.ytPlayer.stopVideo();
+        state.phase = "idle";
+        state.hasBuzzedRound = false;
+        state.pendingAnswer = "";
+        state.advanceOnNextPlay = false;
+        state.playedIndices.clear();
+        state.packName = pack.name || "Pack YouTube";
+        state.playlist = shuffleArray(pack.tracks || []);
+
+        if (loadTrackAt(0)) {
+          el.labelQuestion.textContent = `Pack « ${state.packName} » prêt (${state.playlist.length} pistes) — clique sur PLAY`;
+        } else {
+          el.labelQuestion.textContent = "Ce pack ne contient aucune piste.";
+        }
+        renderScoreboard();
+        showScreen("game");
+        syncVisibility();
+      }
+
+      function loadTrackAt(index) {
+        if (index < 0 || index >= state.playlist.length) return false;
+        state.currentIndex = index;
+        state.expectedTitle = state.playlist[index].title || "Titre inconnu";
+        updateBadges();
+        return true;
+      }
+
+      function pickUnplayedIndex() {
+        if (!state.playlist.length) return -1;
+        if (state.playedIndices.size >= state.playlist.length) state.playedIndices.clear();
+        const candidates = [];
+        for (let i = 0; i < state.playlist.length; i++) {
+          if (!state.playedIndices.has(i)) candidates.push(i);
+        }
+        return candidates[Math.floor(Math.random() * candidates.length)];
+      }
+
+      function startLoop() {
+        stopLoop();
+        state.lastTick = performance.now();
+
+        const step = (now) => {
+          const dt = Math.min(100, now - state.lastTick);
+          state.lastTick = now;
+
+          if (state.phase === "playing") {
+            state.musicRemainingMs -= dt;
+            if (state.musicRemainingMs <= 0) {
+              state.musicRemainingMs = 0;
+              renderBars();
+              endRoundNoWinner();
+              return;
+            }
+          } else if (state.phase === "buzzing") {
+            state.playerRemainingMs -= dt;
+            if (state.playerRemainingMs <= 0) {
+              state.playerRemainingMs = 0;
+              renderBars();
+              handleAnswerSubmit("");
+              return;
+            }
+          }
+
+          renderBars();
+          state.rafId = requestAnimationFrame(step);
+        };
+
+        state.rafId = requestAnimationFrame(step);
+      }
+
+      function endRoundNoWinner() {
+        stopLoop();
+        if (state.ytReady) state.ytPlayer.pauseVideo();
+        state.phase = "idle";
+        state.advanceOnNextPlay = state.playlist.length > 1;
+        playSfx("fail");
+        const reveal = el.chkHideAnswer.checked ? "" : ` — Réponse : ${state.expectedTitle}`;
+        el.labelQuestion.textContent = `Fin de la musique !${reveal}`;
+        syncVisibility();
+      }
+
+      function awardPoint(reason) {
+        stopLoop();
+        if (state.ytReady) state.ytPlayer.pauseVideo();
+        const player = state.players[state.activePlayerIdx];
+        if (player) player.score += 1;
+        renderScoreboard();
+        state.phase = "idle";
+        state.advanceOnNextPlay = state.playlist.length > 1;
+        playSfx("win");
+        el.labelQuestion.textContent = `${player?.name || "Joueur"} : ${reason} (+1 pt)`;
+        syncVisibility();
+      }
+
+      function applyPenaltyIfEnabled() {
+        if (!el.chkPenalty.checked) return 0;
+        const player = state.players[state.activePlayerIdx];
+        if (!player) return 0;
+        const before = player.score;
+        player.score = Math.max(0, player.score - 1);
+        renderScoreboard();
+        return player.score - before;
+      }
+
+      function resumeMusicAfterFail(message) {
+        stopLoop();
+        const delta = applyPenaltyIfEnabled();
+        state.phase = "playing";
+        playSfx("fail");
+        el.labelQuestion.textContent = delta < 0 ? `${message} (${delta} pt)` : message;
+        syncVisibility();
+        if (state.ytReady) state.ytPlayer.playVideo();
+        startLoop();
+      }
+
+      function startRound() {
+        if (!state.ytReady) {
+          el.labelQuestion.textContent = "Lecteur YouTube en cours de chargement...";
+          return;
+        }
+        const item = state.playlist[state.currentIndex];
+        if (!item) return;
+        const ytId = item.ytId || extractYtId(item.url);
+        if (!ytId) {
+          el.labelQuestion.textContent = "Lien/ID YouTube invalide.";
+          return;
+        }
+
+        const startSec = typeof item.startSec === "number" && item.startSec >= 0
+          ? item.startSec
+          : (el.chkRandomStart.checked ? 30 + Math.floor(Math.random() * 60) : 0);
+
+        state.playedIndices.add(state.currentIndex);
+        updateBadges();
+
+        state.hasBuzzedRound = false;
+        state.musicRemainingMs = MUSIC_DURATION_MS;
+        state.playerRemainingMs = PLAYER_DURATION_MS;
+        state.phase = "playing";
+        el.labelQuestion.textContent = "Quel est le titre de cette musique ?";
+        renderBars();
+        syncVisibility();
+
+        state.ytPlayer.setVolume(state.isMuted ? 0 : Number(el.rngVolume.value));
+        state.ytPlayer.loadVideoById({ videoId: ytId, startSeconds: startSec });
+        startLoop();
+      }
+
+      function handleBuzz(playerIdx = state.activePlayerIdx) {
+        if (state.phase !== "playing" || state.hasBuzzedRound) return;
+        state.activePlayerIdx = Math.max(0, Math.min(state.players.length - 1, playerIdx));
+        renderScoreboard();
+        state.hasBuzzedRound = true;
+        state.phase = "buzzing";
+        state.playerRemainingMs = PLAYER_DURATION_MS;
+        if (state.ytReady) state.ytPlayer.pauseVideo();
+        playSfx("buzz");
+        const name = state.players[state.activePlayerIdx]?.name || "Joueur";
+        el.labelQuestion.textContent = `${name} a buzzé ! (10s pour répondre)`;
+        renderBars();
+        syncVisibility();
+        el.champReponse.value = "";
+        el.champReponse.focus();
+        startLoop();
+      }
+
+      function handleAnswerSubmit(rawAnswer) {
+        const answer = rawAnswer.trim();
+        el.champReponse.value = "";
+        stopLoop();
+
+        if (!answer) {
+          resumeMusicAfterFail("Temps écoulé ou réponse vide ! La musique reprend.");
+          return;
+        }
+
+        if (normalizeText(answer) === normalizeText(state.expectedTitle)) {
+          awardPoint("Auto-validation : bonne réponse !");
+          return;
+        }
+
+        if (el.chkStrict.checked) {
+          resumeMusicAfterFail(`Mauvaise réponse (${answer}). La musique reprend.`);
+          return;
+        }
+
+        state.pendingAnswer = answer;
+        state.phase = "gm_review";
+        const expectedLine = el.chkHideAnswer.checked ? "Attendu : [masqué]" : `Attendu : ${state.expectedTitle}`;
+        const name = state.players[state.activePlayerIdx]?.name || "Joueur";
+        el.labelQuestion.textContent =
+          `${name} propose : ${answer}\n${expectedLine}\n\nMaître du jeu : validez-vous ?`;
+        syncVisibility();
+      }
+
+      el.selPlayerCount.addEventListener("change", () => {
+        buildPlayerInputs(Number(el.selPlayerCount.value));
+      });
+
+      el.formLogin.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const inputs = Array.from(el.playersInputs.querySelectorAll("input"));
+        state.players = inputs.map((inp, idx) => ({
+          name: inp.value.trim() || `Joueur ${idx + 1}`,
+          score: 0
+        }));
+        state.activePlayerIdx = 0;
+        savePrefs();
+        renderRoomInfo();
+        renderScoreboard();
+        updateBadges();
+        showScreen("catalog");
+        loadCatalogFromServer();
+      });
+
+      el.btnBackCatalog.addEventListener("click", () => {
+        stopLoop();
+        if (state.ytReady) state.ytPlayer.pauseVideo();
+        state.phase = "idle";
+        showScreen("catalog");
+      });
+
+      el.btnToggleCustom.addEventListener("click", () => {
+        el.customPackBox.classList.toggle("hidden");
+      });
+
+      el.btnLaunchCustom.addEventListener("click", () => {
+        const lines = el.txtCustomLinks.value.split("\n").map((l) => l.trim()).filter(Boolean);
+        const tracks = [];
+        for (const line of lines) {
+          const [titlePart, linkPart, secPart] = line.split("|").map((s) => (s || "").trim());
+          const ytId = extractYtId(linkPart || titlePart);
+          if (!ytId) continue;
+          const startSec = secPart !== undefined && secPart !== "" && !Number.isNaN(Number(secPart))
+            ? Number(secPart)
+            : undefined;
+          tracks.push({ title: linkPart ? titlePart : `Piste ${tracks.length + 1}`, ytId, startSec });
+        }
+        if (!tracks.length) {
+          el.catalogStatus.textContent = "Aucun lien YouTube valide détecté.";
+          return;
+        }
+        launchPack({ name: "Playlist perso", tracks });
+      });
+
+      el.btnImportJson.addEventListener("click", () => el.jsonInput.click());
+      el.jsonInput.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const data = JSON.parse(await file.text());
+          if (!Array.isArray(data.packs)) throw new Error("Format invalide");
+          state.catalog = data.packs;
+          el.catalogStatus.textContent = `${state.catalog.length} pack(s) chargé(s) depuis ${file.name}.`;
+          renderCatalog();
+        } catch (_) {
+          el.catalogStatus.textContent = "Erreur : JSON invalide.";
+        }
+        e.target.value = "";
+      });
+
+      el.btnShuffle.addEventListener("click", () => {
+        if (state.playlist.length <= 1 || state.phase !== "idle") return;
+        const current = state.playlist[state.currentIndex];
+        const rest = shuffleArray(state.playlist.filter((_, idx) => idx !== state.currentIndex));
+        state.playlist = current ? [current, ...rest] : rest;
+        state.currentIndex = 0;
+        state.playedIndices.clear();
+        if (current) state.playedIndices.add(0);
+        updateBadges();
+        el.labelQuestion.textContent = "Pistes restantes remélangées.";
+      });
+
+      el.btnSkip.addEventListener("click", () => {
+        if (!state.playlist.length || state.phase !== "idle") return;
+        const nextIdx = pickUnplayedIndex();
+        if (nextIdx !== -1 && loadTrackAt(nextIdx)) {
+          state.advanceOnNextPlay = false;
+          el.labelQuestion.textContent = "Piste suivante chargée — clique sur PLAY";
+        }
+      });
+
+      el.btnPlay.addEventListener("click", () => {
+        if (state.advanceOnNextPlay && state.playlist.length > 1) {
+          const nextIdx = pickUnplayedIndex();
+          if (nextIdx !== -1) loadTrackAt(nextIdx);
+          state.advanceOnNextPlay = false;
+        }
+        startRound();
+      });
+
+      el.btnBuzzer.addEventListener("click", () => handleBuzz(state.activePlayerIdx));
+
+      el.champReponse.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          handleAnswerSubmit(el.champReponse.value);
+        }
+      });
+
+      el.btnAccepter.addEventListener("click", () => {
+        const ans = state.pendingAnswer;
+        state.pendingAnswer = "";
+        awardPoint(`Validé par le MJ (${ans})`);
+      });
+
+      el.btnRefuser.addEventListener("click", () => {
+        const ans = state.pendingAnswer;
+        state.pendingAnswer = "";
+        resumeMusicAfterFail(`Refusé (${ans}). La musique reprend.`);
+      });
+
+      el.rngVolume.addEventListener("input", () => {
+        if (state.ytReady && !state.isMuted) state.ytPlayer.setVolume(Number(el.rngVolume.value));
+        savePrefs();
+      });
+
+      el.btnMute.addEventListener("click", () => {
+        state.isMuted = !state.isMuted;
+        if (state.ytReady) state.ytPlayer.setVolume(state.isMuted ? 0 : Number(el.rngVolume.value));
+        el.btnMute.textContent = state.isMuted ? "Unmute" : "Mute";
+      });
+
+      el.btnResetScore.addEventListener("click", () => {
+        state.players.forEach((p) => { p.score = 0; });
+        renderScoreboard();
+      });
+
+      [el.chkSfx, el.chkStrict, el.chkRandomStart, el.chkPenalty, el.chkHideAnswer].forEach((chk) => {
+        chk.addEventListener("change", () => {
+          savePrefs();
+          syncVisibility();
+        });
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const activeTag = document.activeElement?.tagName;
+        const inInput = activeTag === "INPUT" || activeTag === "TEXTAREA";
+
+        if (state.phase === "playing" && !state.hasBuzzedRound && !inInput) {
+          if (e.code === "Space") {
+            e.preventDefault();
+            handleBuzz(state.activePlayerIdx);
+          } else if (/^[1-8]$/.test(e.key)) {
+            const idx = Number(e.key) - 1;
+            if (idx < state.players.length) {
+              e.preventDefault();
+              handleBuzz(idx);
+            }
+          }
+        } else if (!inInput && state.phase === "gm_review") {
+          if (e.key === "a" || e.key === "A") {
+            e.preventDefault();
+            el.btnAccepter.click();
+          } else if (e.key === "r" || e.key === "R") {
+            e.preventDefault();
+            el.btnRefuser.click();
+          }
+        }
+      });
+
+      loadPrefs();
+      buildPlayerInputs(Number(el.selPlayerCount.value));
+      renderRoomInfo();
+      updateBadges();
+    })();
+  </script>
+</body>
+</html>
